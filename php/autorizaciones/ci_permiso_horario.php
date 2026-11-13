@@ -12,6 +12,18 @@ class ci_permiso_horario extends ctrl_asis_ci
 		$this->dep('datos')->resetear();
 		$this->dep('datos')->cargar();
 	}
+	function evt__agregar()
+	{
+		$this->set_pantalla('pant_agregar');
+	}
+	 function evt__formulario__eliminar ($id_fila){
+		$fila = $id_fila[$id_fila]['id_permiso'];
+		$this->dep('datos')->eliminar_fila($fila);
+		$this->dep('datos')->sincronizar();
+		$this->dep('datos')->resetear();
+		$this->dep('datos')->cargar();
+	 }
+	
 
 	function evt__formulario__modificacion($datos)
 	{
@@ -247,6 +259,65 @@ $mail->IsHTML(true); //el mail contiene html*/
 
 	
 	}*/
+
+	function evt__formulario_agregar__agregar($datos)
+	{
+		$anio = date('Y');
+		$legajo = $datos['legajo'];
+		$escalafon = $this->dep('mapuche')->get_legajo_escalafon($legajo);
+		$agente = $this->dep('mapuche')->get_legajo_todos($legajo);
+		$datos['descripcion'] = $agente[0]['descripcion'];
+		$fecha_ini = $datos['fecha'];
+		$datos['id_motivo'] =58;
+
+		$j = count($escalafon);
+		$es_nodo = 0;
+		for ($i = 0; $i <= $j; $i++) {
+			if ($escalafon[$i]['escalafon'] == 'NODO') {
+				$es_nodo = 1;
+			}
+		}
+
+
+		if ($es_nodo == 1) {
+
+			//ei_arbol($datos);
+
+			$sql = "SELECT count(*) cantidad 
+				FROM reloj.permisos_horarios
+				WHERE legajo = $legajo
+				and extract(year FROM fecha) = $anio ;";
+			$a = toba::db('ctrl_asis')->consultar($sql);
+			$cantidad = $a[0]['cantidad'];
+
+			if ($cantidad < 5) {
+				$sql = "SELECT * from reloj.permisos_horarios
+				where legajo = $legajo
+				and fecha = '$fecha_ini'";
+				$pedido = count(toba::db('ctrl_asis')->consultar($sql));
+				if ($pedido > 0) {
+					toba::notificacion()->agregar('Este agente ha solicitado un permiso horario para las fechas consignadas', 'error');
+				} else {
+
+					$this->dep('datos')->nueva_fila($datos);
+					$this->dep('datos')->sincronizar();
+					$this->dep('datos')->resetear();
+					$this->set_pantalla('1');
+				}
+			} else {
+				toba::notificacion()->agregar('Este agente la cantidad de permisos excepcionales que se otorgan por a&ntilde;o', 'info');
+			}
+			
+		} else {
+			toba::notificacion()->agregar('Esta licencia es aplicable solamente a Personal de Apoyo Acad&eacute;mico', 'info');
+		}
+		
+					
+				
+		
+			
+
+	}
 
 }
 

@@ -638,25 +638,7 @@ class vistas_mapuche extends toba_datos_relacion
         //static function get_legajos_depencencia($cod_depcia)
         static function get_legajos_depencencia()
 		{
-           /* $sql= "SELECT legajo from reloj.adscripcion
-                    where cod_depcia_destino = '04'";
-            $legajos = toba::db('datos')->consultar;
-            $reg = count($legajos);
-            if($reg<>0){
-            for ($i=0 ; $i<$reg;$i++){
-                if ($i<>0){
-                    $legajos_incluir = ',';
-
-                } else {
-                    $legajos_incluir = 'in (';
-                }
-
-                $legajos_incluir= $legajos[$i]['legajo'];
-             }
-             $legajos_incluir = ')';
-            }
-
-            if (isset($legajo_incluir))*/
+           
             $sql = "SELECT legajo, legajo||' - '||apellido||', '||nombre as descripcion 
                     FROM reloj.agentes
                     ORDER BY apellido, legajo ASC";
@@ -1169,6 +1151,14 @@ class vistas_mapuche extends toba_datos_relacion
             return toba::db('ctrl_asis')->consultar($sql); 
 
         }    
+        static function get_legajo_escalafon ($legajo) {
+      
+        $sql = "SELECT legajo, escalafon
+                FROM reloj.agentes
+                WHERE legajo = $legajo";
+        return toba::db('ctrl_asis')->consultar($sql); 
+
+         }
 
 
 

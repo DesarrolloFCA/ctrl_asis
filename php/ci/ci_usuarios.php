@@ -88,12 +88,19 @@ class ci_usuarios extends toba_ci
         
         function evt__formulario__modificacion($datos)
         {
+              
                 //Seteo datos fijos
-                $datos['proyecto']='ctrl_asis';
+              //  $datos['proyecto']='ctrl_asis';
                 #$datos['usuario_grupo_acc']='empresa';
                 if ($datos['clave'] == self::clave_falsa ) {
                         unset($datos['clave']);
                 }
+                $legajo = $datos['nombre'];
+                $sql="SELECT apellido||', '||nombre nombre FROM reloj.agentes
+                WHERE legajo = $legajo and ncargo = 0";
+                $agente = toba::db('ctrl_asis')->consultar_fila($sql);
+                $datos['nombre']= $agente['nombre'];
+                $datos['legajo']=$legajo;
                 $this->s__datos = $datos;
         }
         
@@ -125,11 +132,24 @@ class ci_usuarios extends toba_ci
         
         function evt__guardar()
         {
+              $legajo = $this->s__datos['legajo'];
+              $email= $this->s__datos['correo'];
+              $datos['proyecto'] = 'comision';
+              $datos ['perfil'] = 'personal'
+              $datos['clave'] = self::clave_falsa;
+              $sql = "SELECT * FROM reloj.agentes_mail
+                                WHERE legajo = $legajo";
+               $tiene_correo= toba::db('ctrl_asis')->consultar_fila($sql); 
+                
                 //Modificar
-                if (isset($this->s__usuario)) {
+               if (isset($this->s__usuario)) {
                         
-                        if ( $this->dep('datos')->tabla('apex_usuario')->modificar($this->s__datos) ){
+                        if ( $this->dep('datos')->tabla('apex_usuario')->modificar($this->s__datos) && isset($tiene_correo) ){
                                 if ( $this->dep('datos')->tabla('apex_usuario_proyecto')->eliminar_agregar($this->s__datos) ){
+                                        $sql ="UPDATE reloj.agentes_mail
+                                        SET  email='$email'
+                                        WHERE legajo = $legajo;";
+                                        toba::db('ctrl_asis')->ejecutar($sql);
                                         $this->resetear();
                                 }else{
                                         toba::notificacion()->agregar("Error: Falla en la modificación del perfil del usuario. Contacte al administrador del sistema.", "info");
@@ -141,6 +161,10 @@ class ci_usuarios extends toba_ci
                         
                         if ( $this->dep('datos')->tabla('apex_usuario')->agregar($this->s__datos) ){
                                 if ( $this->dep('datos')->tabla('apex_usuario_proyecto')->eliminar_agregar($this->s__datos) ){
+                                       
+                                       $sql = "INSERT INTO reloj.agentes_mail(	legajo, email)
+                                        VALUES ($legajo, '$email');"
+                                        toba::db('ctrl_asis')->ejecutar($sql);
                                         $this->resetear();
                                 }else{
                                         toba::notificacion()->agregar("Falla en el alta del perfil del usuario. Contacte al administrador del sistema.", "error");

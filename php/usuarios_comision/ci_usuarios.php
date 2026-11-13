@@ -55,9 +55,9 @@ class ci_usuarios extends toba_ci
         
         //---- Formulario -------------------------------------------------------------------
         
-        function conf__formulario(toba_ei_formulario $form)
+        /*function conf__formulario(toba_ei_formulario $form)
         {
-                if (isset($this->s__usuario)) { //Va a modificar
+             if (isset($this->s__usuario)) { //Va a modificar
                         $datos = $this->dep('datos')->tabla('apex_usuario')->get_datos($this->s__usuario);
                         if (isset($datos)) {
                                 $datos['clave'] = self::clave_falsa;
@@ -84,7 +84,7 @@ class ci_usuarios extends toba_ci
                 } else { //Va a agregar
                         $this->pantalla()->eliminar_evento('eliminar');
                 }
-        }
+        }*/
         
         function evt__formulario__modificacion($datos)
         {
@@ -125,8 +125,9 @@ class ci_usuarios extends toba_ci
         
         function evt__guardar()
         {
+               ei_arbol($this->s__datos);
                 //Modificar
-                if (isset($this->s__usuario)) {
+               /* if (isset($this->s__usuario)) {
                         
                         if ( $this->dep('datos')->tabla('apex_usuario')->modificar($this->s__datos) ){
                                 if ( $this->dep('datos')->tabla('apex_usuario_proyecto')->eliminar_agregar($this->s__datos) ){
@@ -146,7 +147,7 @@ class ci_usuarios extends toba_ci
                                         toba::notificacion()->agregar("Falla en el alta del perfil del usuario. Contacte al administrador del sistema.", "error");
                                 }
                         }else{     toba::notificacion()->agregar("Ya existe el usuario ".$this->s__datos['usuario'].". Por favor, seleccione otro nombre de usuario.", "info");     }
-                }
+                }*/
                 
 
         }

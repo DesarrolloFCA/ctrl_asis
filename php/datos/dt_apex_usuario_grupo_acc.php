@@ -11,5 +11,12 @@ class dt_apex_usuario_grupo_acc extends toba_datos_tabla
                 return toba::db('toba')->consultar($sql);
         }
 
+      function get_programa ($proyecto){
+                $sql = "SELECT proyecto, nombre as perfil
+                        FROM desarrollo.apex_usuario_grupo_acc
+                        WHERE proyecto = '$proyecto'";
+                ei_arbol($sql);
+                return toba::db('toba')->consultar($sql);
+        }
 }
 ?>
