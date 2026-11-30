@@ -55,7 +55,7 @@ class ci_comisiones_de_servicio extends ctrl_asis_ci
 			$componente->set_datos($listado);
 
 	}
-
+	
 	function evt__formulario__modificacion($datos)
 	{
 		//$this->dep('datos')->procesar_filas($datos);
@@ -285,9 +285,24 @@ $mail->IsHTML(true); //el mail contiene html*/
 	}
 
 	
+	
+	}
+	
+function evt__agregar()
+	{
+		$this->set_pantalla('pant_agregar');
 	}
 
-
-
+function evt__formulario_agregar__agregar($datos)
+	{
+		$this->dep('datos')->nueva_fila($datos);
+					$this->dep('datos')->sincronizar();
+					$this->dep('datos')->resetear();
+					$this->set_pantalla('1');
+	}
+	function evt__formulario_agregar__volver(){
+		$this->dep('datos')->resetear();
+		$this->set_pantalla('1');
+	}
 }
 ?>

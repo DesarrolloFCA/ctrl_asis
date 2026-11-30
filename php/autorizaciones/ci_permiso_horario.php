@@ -16,13 +16,13 @@ class ci_permiso_horario extends ctrl_asis_ci
 	{
 		$this->set_pantalla('pant_agregar');
 	}
-	 function evt__formulario__eliminar ($id_fila){
+	/* function evt__formulario__eliminar ($id_fila){
 		$fila = $id_fila[$id_fila]['id_permiso'];
 		$this->dep('datos')->eliminar_fila($fila);
 		$this->dep('datos')->sincronizar();
 		$this->dep('datos')->resetear();
 		$this->dep('datos')->cargar();
-	 }
+	 }*/
 	
 
 	function evt__formulario__modificacion($datos)
@@ -312,8 +312,7 @@ $mail->IsHTML(true); //el mail contiene html*/
 			toba::notificacion()->agregar('Esta licencia es aplicable solamente a Personal de Apoyo Acad&eacute;mico', 'info');
 		}
 		
-					
-				
+		
 		
 			
 
