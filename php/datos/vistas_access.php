@@ -389,6 +389,9 @@ class vistas_access extends toba_datos_relacion
 	
 	static function get_lista_gral_mod ($horas,$leg,$filtro){
 		
+		if (empty($horas)) {
+			return $horas;
+		}
 		
 		$fecha_ini = $filtro['fecha_desde'];
 		$fecha_fin = $filtro ['fecha_hasta'];
@@ -428,12 +431,14 @@ class vistas_access extends toba_datos_relacion
 			for($j=0; $j< count($permiso);$j++){
 				if ($horas[$i]['legajo'] == $permiso[$j]['legajo']){
 					$horas_ori= $horas[$i]['horas_totales'];
-					list($hora,$min,$seg)= (int) explode(':',$horas_ori);
+					list($hora,$min,$seg)= array_map('intval', array_pad(explode(':', (string)$horas_ori), 3, 0));
 					
-					$horas_totales = $hora + ($permiso[$j]['cantidad']* 3); 
+					$horas_totales = $hora + ((int)$permiso[$j]['cantidad']* 3); 
 					$horas[$i]['horas_totales'] = sprintf("%02d:%02d:%02d",$horas_totales,$min,$seg);
 					$horas[$i]['partes'] = $horas[$i]['partes'] + 0.5;
-					$promedio_totales = (($horas_totales*60)+$min) / $horas[$i]['presentes'];
+					if ($horas[$i]['presentes'] > 0) {
+						$promedio_totales = (($horas_totales*60)+$min) / $horas[$i]['presentes'];
+					}
 				//	$horas_promedio = intdiv($promedio_totales,60);
 				//	$minutos_promedio = $promedio_totales % 60; 
 				//	$segundos_promedio = 0;
@@ -444,7 +449,7 @@ class vistas_access extends toba_datos_relacion
 			}
 		}
 		//Sumas y promedios de horas que contengan no hayan marcado una sola vez en el dia
-		$sql = "SELECT legajo, fecha, horas_requeridad, hora_entrada
+		$sql = "SELECT DISTINCT legajo, fecha, horas_requeridad, hora_entrada
 		 from reloj.vm_detalle_pres
 		 where fecha between '". $fecha_ini ."' AND '".$fecha_fin .
 			"' AND hora_entrada = hora_salida
@@ -458,19 +463,21 @@ class vistas_access extends toba_datos_relacion
 				if ($horas[$i]['legajo'] == $marca[$j]['legajo']){
 					
 					$horas_ori= $horas[$i]['horas_totales'];
-					list($hora,$min,$seg)= (int) explode(':',$horas_ori);
-					$hora_requerida = $marca[$j]['hora_requeridad'];
-					list($hr,$mn,$se) =(int) explode(':',$hora_requerida);
+					list($hora,$min,$seg)= array_map('intval', array_pad(explode(':', (string)$horas_ori), 3, 0));
+					$hora_requerida = $marca[$j]['horas_requeridad'];
+					list($hr,$mn,$se) = array_map('intval', array_pad(explode(':', (string)$hora_requerida), 3, 0));
 					$min_trab = (($hora+$hr)*60) + ($min +$mn);
 					$horas_trab = intdiv($min_trab,60);
 					$minutos_trab = $min_trab%60;
 					$horas_totales =sprintf("%02d:%02d:%02d",$horas_trab,$minutos_trab,$seg);
 					$horas[$i]['horas_totales'] =$horas_totales;
-					$promedio_totales = $min_trab /$horas[$i]['presentes'];
-					$horas_promedio = intdiv($promedio_totales,60);
-					$minutos_promedio = $promedio_totales % 60; ;
-					$segundos_promedio = 0;
-					$horas[$i]['horas_promedio'] = sprintf("%02d:%02d:%02d",$horas_promedio,$minutos_promedio,$segundos_promedio);
+					if ($horas[$i]['presentes'] > 0) {
+						$promedio_totales = (int) round($min_trab / $horas[$i]['presentes']);
+						$horas_promedio = intdiv($promedio_totales,60);
+						$minutos_promedio = $promedio_totales % 60;
+						$segundos_promedio = 0;
+						$horas[$i]['horas_promedio'] = sprintf("%02d:%02d:%02d",$horas_promedio,$minutos_promedio,$segundos_promedio);
+					}
 				}
 			}
 		}
@@ -480,19 +487,22 @@ class vistas_access extends toba_datos_relacion
 					$justificados = $horas[$i]['partes'] ;
 								
 					if ($justificados > 0) {
-						list($hora,$min,$seg)= (int) explode(':',$horas[$i]['horas_totales']);
+						list($hora,$min,$seg)= array_map('intval', array_pad(explode(':', (string)$horas[$i]['horas_totales']), 3, 0));
 						$hora_requerida = $horas[$i]['horas_requeridas_prom'];
-						list($hr,$mn,$se) = (int) explode(':',$hora_requerida);
-						$min_req = ($hr * 60 +$mn) / $horas[$i]['laborables'];
-						$minutos_real = (($min_req) * $justificados)  ;
-						$minutos_real = ($hora*60)+$min + $minutos_real;
+						list($hr,$mn,$se) = array_map('intval', array_pad(explode(':', (string)$hora_requerida), 3, 0));
+						$min_req = ($horas[$i]['laborables'] > 0) ? (($hr * 60 +$mn) / $horas[$i]['laborables']) : 0;
+						$minutos_real = ($min_req * $justificados);
+						$minutos_real = (int) round(($hora*60)+$min + $minutos_real);
 						$hora_real = intdiv($minutos_real,60);
-						$min=$minutos_real%60;
-						$horas[$i]['horas_totales'] =sprintf("%02d:%02d:%02d",$hora_real,$min,$se);
-						$prom = $minutos_real /( $horas[$i]['presentes']+ $justificados) ;
-						$horas_trab = intdiv($prom,60);
-						$minutos_trab = $prom%60;
-						$horas[$i]['horas_promedio'] = sprintf("%02d:%02d:%02d",$horas_trab,$minutos_trab,$se);
+						$min_real = $minutos_real%60;
+						$horas[$i]['horas_totales'] =sprintf("%02d:%02d:%02d",$hora_real,$min_real,$seg);
+						$dias_computables = $horas[$i]['presentes'] + $justificados;
+						if ($dias_computables > 0) {
+							$prom = (int) round($minutos_real / $dias_computables);
+							$horas_trab = intdiv($prom,60);
+							$minutos_trab = $prom%60;
+							$horas[$i]['horas_promedio'] = sprintf("%02d:%02d:%02d",$horas_trab,$minutos_trab,0);
+						}
 					}
 			}
 
@@ -566,8 +576,8 @@ class vistas_access extends toba_datos_relacion
 
 	function sumar_horas($hora1,$hora2)
 	{
-		list($h1,$m1,$s1)  = (int) explode(":", $hora1);
-		list($h2,$m2,$s2)  = (int) explode(":", $hora2);
+		list($h1,$m1,$s1)  = array_map('intval', array_pad(explode(":", (string)$hora1), 3, 0));
+		list($h2,$m2,$s2)  = array_map('intval', array_pad(explode(":", (string)$hora2), 3, 0));
 
 		$horas = $h1 + $h2;
 		$minutos = $m1 + $m2;

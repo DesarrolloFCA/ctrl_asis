@@ -202,8 +202,8 @@ class ci_control_asistencia extends ctrl_asis_ci
 					and fecha = '$fecha_desde'";
 					$horas_diarias= toba::db('ctrl_asis')->consultar_fila($sql);
 					
-					$horas_min = (int) explode(":",$horas_diarias['horas_requeridad']);
-					$horas_requeridas = (int) explode(":",$todo[$i]['horas_requeridas_prom']);
+					$horas_min = array_map('intval', array_pad(explode(":", (string)($horas_diarias['horas_requeridad'] ?? '0:00')), 2, 0));
+					$horas_requeridas = array_map('intval', array_pad(explode(":", (string)$todo[$i]['horas_requeridas_prom']), 2, 0));
 					
 					$todo[$i]['h_min'] = $horas_min[0] +($horas_min[1]/60);
 					$horas= ($todo[$i]['ausentes'] * $horas_min[0])+ $horas_requeridas[0];
@@ -241,7 +241,7 @@ class ci_control_asistencia extends ctrl_asis_ci
 				//ei_arbol($horas_esp);
 				if(isset($horas_esp[0]['horas'])){
 					$horas_diarias = '0'.$horas_esp[0]['horas'].':00';
-					$horas_min = (int) explode(":",$horas_diarias);
+					$horas_min = array_map('intval', array_pad(explode(":", (string)$horas_diarias), 2, 0));
 						$todo[$i]['h_min'] = $horas_min[0] +($horas_min[1]/60);
 						
 						//Horas totales ideales trabajadas
@@ -404,13 +404,9 @@ class ci_control_asistencia extends ctrl_asis_ci
 
 
 
-			$this ->s__datos = $todos;
-		//	
-			
-			$todos=$this->dep('access')->get_lista_gral_mod ($todos,$leg,$filtro);
-			
-			
-			$this->s__datos['total'] =count($this->s__datos); 
+			$todos = $this->dep('access')->get_lista_gral_mod($todos, $leg, $filtro);
+			$this->s__datos = $todos;
+			$total_filas = count($this->s__datos); 
 			
 		
 			/*if($this->s__datos_filtro['marcas']== 1) {
@@ -444,7 +440,7 @@ class ci_control_asistencia extends ctrl_asis_ci
 			//ei_arbol($this->s__datos);
 			
 			
-			$cuadro->set_total_registros($this->s__datos['total']);
+			$cuadro->set_total_registros($total_filas);
 			$cuadro->set_datos($this->s__datos);
 			list($y,$m,$d) = explode('-', $this->s__datos_filtro['fecha_desde']);
 			$fecha_desde = "$d/$m/$y";
@@ -462,7 +458,6 @@ class ci_control_asistencia extends ctrl_asis_ci
 			
 		}
 		
-		$this ->s__datos = $todos;
 		//ei_arbol($todos);
 		unset($cuadro);
 		} // End de $agentes_0
