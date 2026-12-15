@@ -27,6 +27,7 @@
 		$sql1 = $sql1 . $lis ;
 
 	}
+	
 
 	$sql = $sql . "ORDER BY legajo, agrupamiento,cant_horas DESC";
 	$agentes_mapuche = toba::db('mapuche')->consultar($sql);
@@ -35,8 +36,8 @@
 	if (!empty($agentes_mapuche)){
 		//$sql = "TRUNCATE TABLE reloj.agentes";
 		//toba::db('ctrl_asis')->ejecutar($sql);
-		//$sql = "TRUNCATE TABLE reloj.domicilio";
-		//toba::db('ctrl_asis')->ejecutar($sql);
+		$sql = "TRUNCATE TABLE reloj.domicilio";
+		toba::db('ctrl_asis')->ejecutar($sql);
 		$cant_mapuche = count($agentes_mapuche);
 		$agentes_mapuche [0]['ncargo'] = 0;
 		for ($i=0;$i<$cant_mapuche;$i++){
@@ -83,6 +84,7 @@
 			toba::db('ctrl_asis')->ejecutar($sql);
 		}
 		$cant = count($agentes_domicilio);	
+		
 		for ($j=0;$j<$cant;$j++){
 			$legajo = $agentes_domicilio[$j]['legajo'];
 			$pais = $agentes_domicilio[$j]['pais'];
@@ -101,14 +103,17 @@
 
 			$sql= "INSERT INTO reloj.domicilio(
 			legajo, pais, provincia, codigo_postal, localidad, manzana, zona_paraje_barrio, calle, numero, piso, dpto_oficina, telefono, telefono_celular)
-			select $legajo,'$pais','$provincia' ,'$cp', '$localidad' , '$manzana', '$zona', '$calle' ,  '$numero', '$piso' , '$oficina',' $telefono' , '$telefono_celular'
-			WHERE NOT EXISTS (
-    					SELECT 1 
-    					FROM reloj.agentes dest
-    					WHERE dest.legajo = $legajo
-					);";
+			values( $legajo,'$pais','$provincia' ,'$cp', '$localidad' , '$manzana', '$zona', '$calle' ,  '$numero', '$piso' , '$oficina',' $telefono' , '$telefono_celular'
+			--WHERE NOT EXISTS (
+    		--			SELECT 1 
+    		--			FROM reloj.agentes dest
+    		--			WHERE dest.legajo = $legajo
+					);
+					";
+		//	ei_arbol($sql);		
 			toba::db('ctrl_asis')->ejecutar($sql);
 		}
+		
 		//// Parte sanidad 
 		$sql = "SELECT legajo from reloj.agentes_mail";
 		$agentes= toba::db('ctrl_asis')->consultar($sql);
